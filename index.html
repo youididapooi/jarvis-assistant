@@ -254,25 +254,32 @@ function addMessage(sender, text) {
   conversation.scrollTop = conversation.scrollHeight;
 }
 
-function speak(text) {
-  if (!window.speechSynthesis) return;
+function speakAudio(base64) {
+  if (!base64) {
+    state.textContent = "NO AUDIO RECEIVED";
+    return;
+  }
 
-  speechSynthesis.cancel();
+  const audio = new Audio("data:audio/mpeg;base64," + base64);
 
-  const voice = new SpeechSynthesisUtterance(text);
-  voice.lang = "en-GB";
-  voice.rate = 0.92;
-  voice.pitch = 0.85;
-
-  voice.onstart = () => {
+  audio.onplay = () => {
     state.textContent = "JARVIS SPEAKING";
   };
 
-  voice.onend = () => {
+  audio.onended = () => {
     state.textContent = "AWAITING INSTRUCTIONS";
   };
 
-  speechSynthesis.speak(voice);
+  audio.onerror = () => {
+    state.textContent = "AUDIO ERROR";
+    addMessage("SYSTEM", "Unable to play the voice recording.");
+  };
+
+  audio.play().catch(error => {
+    state.textContent = "TAP TO ENABLE AUDIO";
+    addMessage("SYSTEM", "Audio playback was blocked. Tap SEND again.");
+    console.error(error);
+  });
 }
 
 async function sendMessage() {
@@ -303,7 +310,12 @@ async function sendMessage() {
     }
 
     addMessage("JARVIS", data.reply);
-    speak(data.reply);
+
+    if (data.audio) {
+      speakAudio(data.audio);
+    } else {
+      state.textContent = "TEXT RECEIVED, NO AUDIO";
+    }
 
   } catch (error) {
     addMessage("SYSTEM", "Connection problem: " + error.message);
@@ -324,10 +336,7 @@ function startListening() {
 
   if (!SpeechRecognition) {
     state.textContent = "VOICE RECOGNITION UNSUPPORTED";
-    addMessage(
-      "SYSTEM",
-      "Speech recognition is not supported by this browser. Please use keyboard dictation."
-    );
+    addMessage("SYSTEM", "Speech recognition is not supported by this browser. Please use keyboard dictation.");
     return;
   }
 
@@ -350,23 +359,17 @@ function startListening() {
     state.textContent = "LISTENING FOR COMMAND";
   };
 
-  recognition.onresult = (event) => {
+  recognition.onresult = event => {
     const spokenText = event.results[0][0].transcript;
     message.value = spokenText;
     stopListening();
     sendMessage();
   };
 
-  recognition.onerror = (event) => {
+  recognition.onerror = event => {
     stopListening();
-
     state.textContent = "MICROPHONE ERROR";
-
-    addMessage(
-      "SYSTEM",
-      "Voice recognition error: " + event.error +
-      ". You can still use keyboard dictation."
-    );
+    addMessage("SYSTEM", "Voice recognition error: " + event.error);
   };
 
   recognition.onend = () => {
