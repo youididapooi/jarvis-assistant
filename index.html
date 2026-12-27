@@ -3,8 +3,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>J.A.R.V.I.S.</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#050b14;color:#d9f5ff;font-family:Arial,sans-serif;min-height:100vh}
@@ -35,45 +36,91 @@ button:disabled{opacity:.5}
 footer{margin-top:40px;color:#426477;font-size:10px;letter-spacing:3px}
 </style>
 </head>
+
 <body>
 <div class="jarvis">
+
 <header>
 <div class="brand">J.A.R.V.I.S.</div>
 <div class="status"><span class="dot"></span>SYSTEM ONLINE</div>
 </header>
+
 <main>
 <div class="greeting">GOOD EVENING, SIR.</div>
 <h1>At your service.</h1>
 <p class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
 <div class="reactor">
 <div class="ring ring-one"></div>
 <div class="ring ring-two"></div>
 <div class="ring ring-three"></div>
 <div class="core">J</div>
 </div>
+
 <div id="state">SYSTEM STANDBY</div>
+
 <div class="conversation" id="conversation">
 <p>JARVIS: Good evening, sir. All systems are standing by.</p>
 </div>
+
 <div class="controls">
 <input id="message" placeholder="Enter a command..." autocomplete="off">
 <button type="button" id="send">SEND</button>
 </div>
 </main>
+
 <footer>PERSONAL INTELLIGENT ASSISTANT</footer>
 </div>
+
 <script>
 const API="https://jarvis-ai.blahblahblah-blah.workers.dev";
+
 const conversation=document.getElementById("conversation");
 const message=document.getElementById("message");
 const state=document.getElementById("state");
 const send=document.getElementById("send");
+
+let audioContext=null;
 
 function addMessage(sender,text){
 const p=document.createElement("p");
 p.textContent=sender+": "+text;
 conversation.appendChild(p);
 conversation.scrollTop=conversation.scrollHeight;
+}
+
+async function playFishAudio(base64){
+if(!base64){
+throw new Error("JARVIS returned no audio.");
+}
+
+if(!audioContext){
+audioContext=new (window.AudioContext||window.webkitAudioContext)();
+}
+
+if(audioContext.state==="suspended"){
+await audioContext.resume();
+}
+
+const binary=atob(base64);
+const bytes=new Uint8Array(binary.length);
+
+for(let i=0;i<binary.length;i++){
+bytes[i]=binary.charCodeAt(i);
+}
+
+const audioBuffer=await audioContext.decodeAudioData(bytes.buffer);
+
+const source=audioContext.createBufferSource();
+source.buffer=audioBuffer;
+source.connect(audioContext.destination);
+
+source.onended=()=>{
+state.textContent="AWAITING INSTRUCTIONS";
+};
+
+source.start(0);
+state.textContent="JARVIS SPEAKING";
 }
 
 async function sendMessage(){
@@ -86,44 +133,58 @@ send.disabled=true;
 state.textContent="CONTACTING JARVIS AI";
 
 try{
+
+// Unlock Safari audio directly from the SEND tap.
+if(!audioContext){
+audioContext=new (window.AudioContext||window.webkitAudioContext)();
+}
+
+const unlock=audioContext.resume();
+
 const response=await fetch(API,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({message:text})
 });
 
+await unlock;
+
 const data=await response.json();
 
-if(!response.ok)throw new Error(data.error||"Server error");
-if(!data.reply)throw new Error("No reply received");
+if(!response.ok){
+throw new Error(data.error||"Server error");
+}
+
+if(!data.reply){
+throw new Error("No AI reply received");
+}
 
 addMessage("JARVIS",data.reply);
 
 if(data.audio){
-const audio=new Audio("data:audio/mpeg;base64,"+data.audio);
-state.textContent="JARVIS SPEAKING";
-audio.onended=()=>state.textContent="AWAITING INSTRUCTIONS";
-audio.onerror=()=>state.textContent="AUDIO ERROR";
-await audio.play();
+await playFishAudio(data.audio);
 }else{
-state.textContent="TEXT RECEIVED, NO AUDIO";
+state.textContent="NO AUDIO RECEIVED";
+addMessage("SYSTEM","JARVIS replied, but the server returned no voice recording.");
 }
 
 }catch(error){
-addMessage("SYSTEM","Connection problem: "+error.message);
-state.textContent="CONNECTION ERROR";
+state.textContent="SYSTEM ERROR";
+addMessage("SYSTEM",error.message);
+console.error("JARVIS:",error);
 }finally{
 send.disabled=false;
 }
 }
 
-send.onclick=sendMessage;
-message.onkeydown=function(event){
+send.addEventListener("click",sendMessage);
+
+message.addEventListener("keydown",event=>{
 if(event.key==="Enter"){
 event.preventDefault();
 sendMessage();
 }
-};
+});
 </script>
 </body>
 </html>
