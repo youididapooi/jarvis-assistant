@@ -110,8 +110,13 @@ bytes[i]=binary.charCodeAt(i);
 }
 
 const audioBuffer=await audioContext.decodeAudioData(bytes.buffer);
+if (window.currentJarvisSource) {
+  window.currentJarvisSource.stop();
+}
 
+window.currentJarvisSource = null;
 const source=audioContext.createBufferSource();
+window.currentJarvisSource = source;
 source.buffer=audioBuffer;
 source.connect(audioContext.destination);
 
