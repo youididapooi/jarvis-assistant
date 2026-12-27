@@ -129,6 +129,12 @@ state.textContent="JARVIS SPEAKING";
 }
 
 async function sendMessage(){
+if (window.currentJarvisSource) {
+  try {
+    window.currentJarvisSource.stop();
+  } catch (e) {}
+  window.currentJarvisSource = null;
+}
 const text=message.value.trim();
 if(!text)return;
 
