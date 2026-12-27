@@ -172,6 +172,7 @@ button {
   border-radius: 7px;
   padding: 12px 17px;
   font-weight: bold;
+  cursor: pointer;
 }
 
 button:active {
@@ -182,6 +183,11 @@ button:active {
   width: 100%;
   margin-top: 12px;
   padding: 15px;
+}
+
+.mic.listening {
+  background: #126486;
+  box-shadow: 0 0 18px #20caff;
 }
 
 footer {
@@ -234,8 +240,12 @@ footer {
 const conversation = document.getElementById("conversation");
 const message = document.getElementById("message");
 const state = document.getElementById("state");
+const micButton = document.getElementById("mic");
 
 const JARVIS_API = "https://jarvis-ai.blahblahblah-blah.workers.dev";
+
+let recognition = null;
+let listening = false;
 
 function addMessage(sender, text) {
   const p = document.createElement("p");
@@ -296,11 +306,83 @@ async function sendMessage() {
     speak(data.reply);
 
   } catch (error) {
+    addMessage("SYSTEM", "Connection problem: " + error.message);
+    state.textContent = "CONNECTION ERROR";
+  }
+}
+
+function stopListening() {
+  listening = false;
+  micButton.classList.remove("listening");
+  micButton.textContent = "🎙 ACTIVATE MICROPHONE";
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    state.textContent = "VOICE RECOGNITION UNSUPPORTED";
     addMessage(
       "SYSTEM",
-      "Connection problem: " + error.message
+      "Speech recognition is not supported by this browser. Please use keyboard dictation."
     );
-    state.textContent = "CONNECTION ERROR";
+    return;
+  }
+
+  if (listening) {
+    recognition.stop();
+    stopListening();
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-GB";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    listening = true;
+    micButton.classList.add("listening");
+    micButton.textContent = "🔵 LISTENING...";
+    state.textContent = "LISTENING FOR COMMAND";
+  };
+
+  recognition.onresult = (event) => {
+    const spokenText = event.results[0][0].transcript;
+    message.value = spokenText;
+    stopListening();
+    sendMessage();
+  };
+
+  recognition.onerror = (event) => {
+    stopListening();
+
+    state.textContent = "MICROPHONE ERROR";
+
+    addMessage(
+      "SYSTEM",
+      "Voice recognition error: " + event.error +
+      ". You can still use keyboard dictation."
+    );
+  };
+
+  recognition.onend = () => {
+    stopListening();
+
+    if (state.textContent === "LISTENING FOR COMMAND") {
+      state.textContent = "AWAITING INSTRUCTIONS";
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    stopListening();
+    state.textContent = "MICROPHONE ERROR";
+    addMessage("SYSTEM", error.message);
   }
 }
 
@@ -310,10 +392,8 @@ message.addEventListener("keydown", event => {
   if (event.key === "Enter") sendMessage();
 });
 
-document.getElementById("mic").addEventListener("click", () => {
-  message.focus();
-  state.textContent = "READY FOR VOICE INPUT";
-});
+micButton.addEventListener("click", startListening);
 </script>
+
 </body>
 </html>
