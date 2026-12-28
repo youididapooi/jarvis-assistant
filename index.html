@@ -180,7 +180,7 @@ addMessage("SYSTEM","JARVIS replied, but the server returned no voice recording.
 }
 
 }catch(error){
-state.textContent="SYSTEM ERROR";
+state.textContent="SYSTEM ERROR"
 addMessage("SYSTEM",error.message);
 console.error("JARVIS:",error);
 }finally{
@@ -197,5 +197,11 @@ sendMessage();
 }
 });
 </script>
+function playMusic(song) {
+  const query = encodeURIComponent(song + " official audio");
+  window.open("https://www.youtube.com/results?search_query=" + query, "_blank");
+}
+</script>
 </body>
 </html>
+
