@@ -185,6 +185,26 @@ JARVIS ONLINE
 
 <script>
 const API="https://jarvis-ai.blahblahblah-blah.workers.dev";
+function updateClock(){
+const now=new Date();
+
+document.getElementById("clock").innerHTML=
+now.toLocaleTimeString("en-AU",{
+timeZone:"Australia/Sydney",
+hour12:false
+})+
+"<br><span style='font-size:10px;letter-spacing:2px'>"+
+now.toLocaleDateString("en-AU",{
+timeZone:"Australia/Sydney",
+weekday:"long",
+day:"numeric",
+month:"long"
+})+
+"</span>";
+}
+
+updateClock();
+setInterval(updateClock,1000);
 
 const conversation=document.getElementById("conversation");
 const message=document.getElementById("message");
