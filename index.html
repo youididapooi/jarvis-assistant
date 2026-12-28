@@ -8,68 +8,167 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#050b14;color:#d9f5ff;font-family:Arial,sans-serif;min-height:100vh}
-.jarvis{max-width:700px;margin:auto;padding:25px 18px;text-align:center}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #16435b;padding-bottom:18px}
-.brand{font-size:21px;letter-spacing:4px;color:#65dfff}
-.status{font-size:10px;color:#65dfff}
-.dot{display:inline-block;width:8px;height:8px;background:#38e6a5;border-radius:50%;margin-right:6px}
-main{padding-top:45px}
-.greeting{color:#65dfff;letter-spacing:4px;font-size:12px}
-h1{font-size:38px;font-weight:300;margin:12px 0}
-.subtitle{font-size:10px;letter-spacing:3px;color:#63899d}
-.reactor{width:210px;height:210px;margin:45px auto;position:relative;display:grid;place-items:center}
-.ring{position:absolute;border:1px solid #39cfff;border-radius:50%;box-shadow:0 0 15px #087da0}
-.ring-one{width:100%;height:100%;border-left-color:transparent;animation:spin 8s linear infinite}
-.ring-two{width:78%;height:78%;border-right-color:transparent;animation:spin 5s linear infinite reverse}
-.ring-three{width:57%;height:57%;border-style:dashed;animation:spin 12s linear infinite}
-.core{width:65px;height:65px;border-radius:50%;background:#0b8cb9;box-shadow:0 0 35px #20caff;display:grid;place-items:center;font-size:32px;color:white}
-@keyframes spin{to{transform:rotate(360deg)}}
-#state{color:#65dfff;font-size:11px;letter-spacing:3px;margin-bottom:22px}
-.conversation{text-align:left;border:1px solid #16435b;border-radius:10px;padding:15px;min-height:120px;max-height:230px;overflow-y:auto;background:#071522;margin-bottom:15px}
-.conversation p{font-size:14px;line-height:1.6}
-.controls{display:flex;gap:8px}
-input{flex:1;min-width:0;padding:14px;border-radius:7px;border:1px solid #176080;background:#081927;color:white;font-size:15px}
-button{border:1px solid #28bce9;background:#0b3850;color:#bcefff;border-radius:7px;padding:12px 17px;font-weight:bold;cursor:pointer}
-button:active{background:#126486}
-button:disabled{opacity:.5}
-footer{margin-top:40px;color:#426477;font-size:10px;letter-spacing:3px}
+
+html,body{
+margin:0;
+width:100%;
+min-height:100%;
+background:#020914;
+color:#d9f5ff;
+font-family:Arial,sans-serif;
+}
+
+body{
+min-height:100vh;
+min-height:100dvh;
+background-image:url("55B9DE4F-531E-4356-A3AA-F5EFCA84D4D4.jpeg");
+background-size:cover;
+background-position:center center;
+background-repeat:no-repeat;
+background-attachment:fixed;
+overflow-x:hidden;
+}
+
+.interface{
+min-height:100vh;
+min-height:100dvh;
+position:relative;
+display:flex;
+flex-direction:column;
+justify-content:flex-end;
+padding:20px;
+background:linear-gradient(
+to bottom,
+rgba(1,8,18,.04) 45%,
+rgba(1,8,18,.65) 100%
+);
+}
+
+.topbar{
+position:absolute;
+top:18px;
+right:20px;
+display:flex;
+align-items:center;
+gap:8px;
+font-size:10px;
+letter-spacing:2px;
+color:#8deaff;
+text-shadow:0 0 10px #00bfff;
+}
+
+.dot{
+width:7px;
+height:7px;
+border-radius:50%;
+background:#38e6a5;
+box-shadow:0 0 10px #38e6a5;
+}
+
+.panel{
+width:100%;
+max-width:650px;
+margin:0 auto;
+}
+
+#state{
+text-align:center;
+font-size:10px;
+letter-spacing:3px;
+color:#83eaff;
+margin-bottom:12px;
+text-shadow:0 0 10px #00bfff;
+}
+
+.conversation{
+max-height:150px;
+overflow-y:auto;
+padding:12px 15px;
+margin-bottom:12px;
+border:1px solid rgba(74,198,255,.35);
+border-radius:8px;
+background:rgba(2,15,30,.82);
+backdrop-filter:blur(8px);
+}
+
+.conversation:empty{
+display:none;
+}
+
+.conversation p{
+font-size:13px;
+line-height:1.5;
+margin:7px 0;
+color:#d9f5ff;
+}
+
+.controls{
+display:flex;
+gap:9px;
+}
+
+input{
+flex:1;
+min-width:0;
+padding:15px;
+border:1px solid #4ccfff;
+border-radius:6px;
+background:rgba(3,17,32,.92);
+color:white;
+font-size:15px;
+outline:none;
+}
+
+input::placeholder{
+color:#86a9bb;
+}
+
+button{
+padding:0 21px;
+border:1px solid #55d8ff;
+border-radius:6px;
+background:rgba(7,54,79,.95);
+color:#c7f5ff;
+font-weight:bold;
+letter-spacing:1px;
+}
+
+button:disabled{
+opacity:.5;
+}
+
+@media(max-width:600px){
+.interface{padding:12px}
+.conversation{max-height:125px}
+input{padding:12px;font-size:14px}
+button{padding:0 15px}
+}
 </style>
 </head>
 
 <body>
-<div class="jarvis">
 
-<header>
-<div class="brand">J.A.R.V.I.S.</div>
-<div class="status"><span class="dot"></span>SYSTEM ONLINE</div>
-</header>
+<div class="interface">
 
-<main>
-<div class="greeting">GOOD EVENING.</div>
-<h1>At your service.</h1>
-<p class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
-
-<div class="reactor">
-<div class="ring ring-one"></div>
-<div class="ring ring-two"></div>
-<div class="ring ring-three"></div>
-<div class="core">J</div>
+<div class="topbar">
+<span class="dot"></span>
+JARVIS ONLINE
 </div>
+
+<div class="panel">
 
 <div id="state">SYSTEM STANDBY</div>
 
 <div class="conversation" id="conversation">
-<p>JARVIS: Good evening. All systems are standing by.</p>
+<p>JARVIS: Systems online. Awaiting your instructions.</p>
 </div>
 
 <div class="controls">
 <input id="message" placeholder="Enter a command..." autocomplete="off">
 <button type="button" id="send">SEND</button>
 </div>
-</main>
 
-<footer>PERSONAL INTELLIGENT ASSISTANT</footer>
+</div>
 </div>
 
 <script>
@@ -91,16 +190,14 @@ conversation.scrollTop=conversation.scrollHeight;
 
 function playMusic(song){
 const query=encodeURIComponent(song+" official audio");
-window.open("https://www.youtube.com/results?search_query="+query,"_blank");
+window.location.href="https://www.youtube.com/results?search_query="+query;
 }
 
 async function playFishAudio(base64){
-if(!base64){
-throw new Error("JARVIS returned no audio.");
-}
+if(!base64)throw new Error("No audio returned.");
 
 if(!audioContext){
-audioContext=new (window.AudioContext||window.webkitAudioContext)();
+audioContext=new(window.AudioContext||window.webkitAudioContext)();
 }
 
 if(audioContext.state==="suspended"){
@@ -119,8 +216,6 @@ const audioBuffer=await audioContext.decodeAudioData(bytes.buffer);
 if(window.currentJarvisSource){
 try{window.currentJarvisSource.stop();}catch(e){}
 }
-
-window.currentJarvisSource=null;
 
 const source=audioContext.createBufferSource();
 window.currentJarvisSource=source;
@@ -145,31 +240,31 @@ window.currentJarvisSource=null;
 const text=message.value.trim();
 if(!text)return;
 
-// Recognise music commands before contacting the AI.
-const musicMatch=text.match(/^(?:jarvis[\s,]*)?(?:please\s+)?play\s+(.+)$/i);
+const musicMatch=text.match(
+/^(?:jarvis[\s,]*)?(?:please\s+)?play\s+(.+)$/i
+);
 
 if(musicMatch){
 const song=musicMatch[1].trim();
 
 addMessage("YOU",text);
+addMessage("JARVIS","Opening YouTube for "+song+".");
 message.value="";
+state.textContent="OPENING MUSIC";
 
 playMusic(song);
-
-addMessage("JARVIS","Opening YouTube for "+song+".");
-state.textContent="OPENING MUSIC";
 return;
 }
 
 addMessage("YOU",text);
 message.value="";
 send.disabled=true;
-state.textContent="CONTACTING JARVIS AI";
+state.textContent="CONTACTING JARVIS";
 
 try{
 
 if(!audioContext){
-audioContext=new (window.AudioContext||window.webkitAudioContext)();
+audioContext=new(window.AudioContext||window.webkitAudioContext)();
 }
 
 const unlock=audioContext.resume();
@@ -198,13 +293,13 @@ if(data.audio){
 await playFishAudio(data.audio);
 }else{
 state.textContent="NO AUDIO RECEIVED";
-addMessage("SYSTEM","JARVIS replied, but the server returned no voice recording.");
+addMessage("SYSTEM","No voice recording returned.");
 }
 
 }catch(error){
 state.textContent="SYSTEM ERROR";
 addMessage("SYSTEM",error.message);
-console.error("JARVIS:",error);
+console.error(error);
 }finally{
 send.disabled=false;
 }
