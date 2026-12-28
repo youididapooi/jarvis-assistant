@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,7 +46,7 @@ footer{margin-top:40px;color:#426477;font-size:10px;letter-spacing:3px}
 </header>
 
 <main>
-<div class="greeting">GOOD EVENING, SIR.</div>
+<div class="greeting">GOOD EVENING.</div>
 <h1>At your service.</h1>
 <p class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
 
@@ -59,7 +60,7 @@ footer{margin-top:40px;color:#426477;font-size:10px;letter-spacing:3px}
 <div id="state">SYSTEM STANDBY</div>
 
 <div class="conversation" id="conversation">
-<p>JARVIS: Good evening, sir. All systems are standing by.</p>
+<p>JARVIS: Good evening. All systems are standing by.</p>
 </div>
 
 <div class="controls">
@@ -88,6 +89,11 @@ conversation.appendChild(p);
 conversation.scrollTop=conversation.scrollHeight;
 }
 
+function playMusic(song){
+const query=encodeURIComponent(song+" official audio");
+window.open("https://www.youtube.com/results?search_query="+query,"_blank");
+}
+
 async function playFishAudio(base64){
 if(!base64){
 throw new Error("JARVIS returned no audio.");
@@ -109,13 +115,15 @@ bytes[i]=binary.charCodeAt(i);
 }
 
 const audioBuffer=await audioContext.decodeAudioData(bytes.buffer);
-if (window.currentJarvisSource) {
-  window.currentJarvisSource.stop();
+
+if(window.currentJarvisSource){
+try{window.currentJarvisSource.stop();}catch(e){}
 }
 
-window.currentJarvisSource = null;
+window.currentJarvisSource=null;
+
 const source=audioContext.createBufferSource();
-window.currentJarvisSource = source;
+window.currentJarvisSource=source;
 source.buffer=audioBuffer;
 source.connect(audioContext.destination);
 
@@ -128,14 +136,30 @@ state.textContent="JARVIS SPEAKING";
 }
 
 async function sendMessage(){
-if (window.currentJarvisSource) {
-  try {
-    window.currentJarvisSource.stop();
-  } catch (e) {}
-  window.currentJarvisSource = null;
+
+if(window.currentJarvisSource){
+try{window.currentJarvisSource.stop();}catch(e){}
+window.currentJarvisSource=null;
 }
+
 const text=message.value.trim();
 if(!text)return;
+
+// Recognise music commands before contacting the AI.
+const musicMatch=text.match(/^(?:jarvis[\s,]*)?(?:please\s+)?play\s+(.+)$/i);
+
+if(musicMatch){
+const song=musicMatch[1].trim();
+
+addMessage("YOU",text);
+message.value="";
+
+playMusic(song);
+
+addMessage("JARVIS","Opening YouTube for "+song+".");
+state.textContent="OPENING MUSIC";
+return;
+}
 
 addMessage("YOU",text);
 message.value="";
@@ -144,7 +168,6 @@ state.textContent="CONTACTING JARVIS AI";
 
 try{
 
-// Unlock Safari audio directly from the SEND tap.
 if(!audioContext){
 audioContext=new (window.AudioContext||window.webkitAudioContext)();
 }
@@ -179,7 +202,7 @@ addMessage("SYSTEM","JARVIS replied, but the server returned no voice recording.
 }
 
 }catch(error){
-state.textContent="SYSTEM ERROR"
+state.textContent="SYSTEM ERROR";
 addMessage("SYSTEM",error.message);
 console.error("JARVIS:",error);
 }finally{
@@ -196,11 +219,6 @@ sendMessage();
 }
 });
 </script>
-function playMusic(song) {
-  const query = encodeURIComponent(song + " official audio");
-  window.open("https://www.youtube.com/results?search_query=" + query, "_blank");
-}
-</script>
+
 </body>
 </html>
-
